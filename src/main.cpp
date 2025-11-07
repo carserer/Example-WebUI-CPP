@@ -7,16 +7,13 @@ class App
 {
 public:
 	App()
-		: name_("WebUI-OOP")
 	{
-
-		// VFS handler
 		window_.set_file_handler(vfs);
 
-		// Exit tlačítko -> metoda instance
+		// Member method
 		webui_oop::bind_method(window_, "Exit", this, &App::on_exit);
 
-		// Např. tlačítko SayHello -> lambda s this
+		// Lambda
 		webui_oop::bind_lambda(window_, "SayHello",
 							   [this](webui::window::event *e)
 							   {
@@ -32,9 +29,9 @@ public:
 
 private:
 	webui::window window_;
-	std::string name_;
+	std::string name_ = "WebUI OOP";
 
-	void on_exit(webui::window::event * /*e*/)
+	void on_exit(webui::window::event *)
 	{
 		webui::exit();
 	}

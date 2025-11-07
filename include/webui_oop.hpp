@@ -6,37 +6,25 @@
 
 namespace webui_oop
 {
-    using Event = webui::window::event;
-    using Handler = std::function<void(Event *)>;
 
     // Bind any C++ callable (lambda, std::function, functor)
-    inline void bind_lambda(webui::window &win,
-                            std::string_view element,
-                            Handler handler)
-    {
-        // Store the handler on the heap — it must outlive the binding
-        auto *heap_handler = new Handler(std::move(handler));
+    void bind_lambda(webui::window &win,
+                     std::string_view element,
+                     std::function<void(webui::window::event *)> handler);
 
-        // Store the pointer inside WebUI's context for the given element
-        win.set_context(element, static_cast<void *>(heap_handler));
-
-        // Actual callback that WebUI will call (no captures → pure function pointer)
-        win.bind(element, [](Event *e)
-                 {
-            auto* fn = static_cast<Handler*>(e->get_context());
-            if (fn) {
-                (*fn)(e);
-            } });
-    }
+    // "Unbind" in the sense of: stop calling the handler and release its captures.
+    // The WebUI binding itself remains, but the handler becomes a no-op.
+    void unbind(webui::window &win,
+                std::string_view element);
 
     // Bind a class member method to an element: instance + &T::method
     template <typename T>
     inline void bind_method(webui::window &win,
                             std::string_view element,
                             T *instance,
-                            void (T::*method)(Event *))
+                            void (T::*method)(webui::window::event *))
     {
-        bind_lambda(win, element, [instance, method](Event *e)
+        bind_lambda(win, element, [instance, method](webui::window::event *e)
                     { (instance->*method)(e); });
     }
 
