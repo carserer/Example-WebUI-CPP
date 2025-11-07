@@ -1,45 +1,75 @@
 cmake_minimum_required(VERSION 3.15)
-
-project(WebUIBackendCpp LANGUAGES CXX)
+project(WebUI_CPP CXX)
 
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(webui_backend
-    main.cpp
-    webui_app.cpp
-    webui_app.h
+# -----------------------------------------
+# 🔹 CPM downloads
+# -----------------------------------------
+file(
+    DOWNLOAD
+    https://github.com/cpm-cmake/CPM.cmake/releases/latest/download/get_cpm.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/cmake/CPM.cmake
+)
+include(${CMAKE_CURRENT_BINARY_DIR}/cmake/CPM.cmake)
+
+# WebUI via CPM
+CPMAddPackage(
+    NAME webui
+    GITHUB_REPOSITORY webui-dev/webui
+    GIT_TAG main
 )
 
-# ---- WebUI include / library paths ----
-# Nastav v CMake GUI nebo -D parametry:
-#   -DWEBUI_INCLUDE_DIR=/path/to/webui/include
-#   -DWEBUI_LIBRARY=/path/to/libwebui-2.a  (nebo webui-2-static.lib / webui-2.so / webui-2.dll)
-# viz build příkazy v README. :contentReference[oaicite:12]{index=12}
+# -----------------------------------------
+# 🔹 VFS – embed UI folder into vfs.h
+# -----------------------------------------
+set(FRONTEND_DIR "${CMAKE_SOURCE_DIR}/ui")
+set(VFS_HEADER "${CMAKE_BINARY_DIR}/vfs.h")
+set(VFS_SCRIPT "${webui_SOURCE_DIR}/examples/C++/virtual_file_system/vfs.py")
 
-set(WEBUI_INCLUDE_DIR "" CACHE PATH "Path to WebUI include directory (with webui.hpp and webui.h).")
-set(WEBUI_LIBRARY     "" CACHE FILEPATH "Path to WebUI library (e.g. libwebui-2.a, libwebui-2.so, webui-2-static.lib, webui-2.lib).")
+add_custom_command(
+    OUTPUT ${VFS_HEADER}
+    COMMAND ${CMAKE_COMMAND} -E echo "Generating VFS header..."
+    COMMAND ${CMAKE_COMMAND} -E env python3 ${VFS_SCRIPT} ${FRONTEND_DIR} ${VFS_HEADER}
+    DEPENDS ${FRONTEND_DIR} ${VFS_SCRIPT}
+    COMMENT "Running vfs.py to embed frontend files into vfs.h"
+)
 
-if (WEBUI_INCLUDE_DIR)
-    target_include_directories(webui_backend PRIVATE "${WEBUI_INCLUDE_DIR}")
-endif()
+add_custom_target(generate_vfs DEPENDS ${VFS_HEADER})
 
-if (WEBUI_LIBRARY)
-    target_link_libraries(webui_backend PRIVATE "${WEBUI_LIBRARY}")
-endif()
+# -----------------------------------------
+# 🔹 Add main executable
+# -----------------------------------------
 
-# --- Platform-specific system libraries (from official docs) ---
+# Move compiled binary to root
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/../)
 
-if (WIN32)
-    # Windows: README examples use ws2_32, user32, ole32, uuid, Advapi32, Shell32. :contentReference[oaicite:13]{index=13}
-    target_link_libraries(webui_backend PRIVATE ws2_32 user32 ole32 uuid Advapi32 Shell32)
-elseif (APPLE)
-    # macOS: -lpthread -lm -framework Cocoa -framework WebKit :contentReference[oaicite:14]{index=14}
-    find_library(COCOA_FRAMEWORK Cocoa)
-    find_library(WEBKIT_FRAMEWORK WebKit)
-    target_link_libraries(webui_backend PRIVATE pthread m "${COCOA_FRAMEWORK}" "${WEBKIT_FRAMEWORK}")
+set(PROGRAM_SRC src/main.cpp ${VFS_HEADER})
+add_executable(main.out ${PROGRAM_SRC})
+
+add_dependencies(main.out generate_vfs)
+
+# Include WebUI headers
+target_include_directories(main.out PRIVATE
+    ${webui_SOURCE_DIR}
+    ${CMAKE_BINARY_DIR} # for generated vfs.h
+)
+
+# Link WebUI
+target_link_libraries(main.out PRIVATE webui)
+
+# Platform-specific system libs
+if(WIN32)
+    target_link_libraries(main.out PRIVATE
+        ws2_32
+        ole32
+        user32
+        shell32
+    )
+elseif(APPLE)
+    find_library(COCOA_LIBRARY Cocoa REQUIRED)
+    find_library(WEBKIT_LIBRARY WebKit REQUIRED)
+    target_link_libraries(main.out PRIVATE ${COCOA_LIBRARY} ${WEBKIT_LIBRARY})
 else()
-    # Linux: -lpthread -lm -ldl :contentReference[oaicite:15]{index=15}
-    target_link_libraries(webui_backend PRIVATE pthread m dl)
+    target_link_libraries(main.out PRIVATE pthread dl m)
 endif()
