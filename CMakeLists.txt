@@ -23,6 +23,7 @@ CPMAddPackage(
 # -----------------------------------------
 # 🔹 VFS – embed UI folder into vfs.h
 # -----------------------------------------
+set(HEADERS_DIR "${CMAKE_SOURCE_DIR}/include")
 set(FRONTEND_DIR "${CMAKE_SOURCE_DIR}/ui")
 set(VFS_HEADER "${CMAKE_BINARY_DIR}/vfs.h")
 set(VFS_SCRIPT "${webui_SOURCE_DIR}/examples/C++/virtual_file_system/vfs.py")
@@ -49,8 +50,9 @@ add_executable(main.out ${PROGRAM_SRC})
 
 add_dependencies(main.out generate_vfs)
 
-# Include WebUI headers
+# Include headers
 target_include_directories(main.out PRIVATE
+    ${HEADERS_DIR}
     ${webui_SOURCE_DIR}
     ${CMAKE_BINARY_DIR} # for generated vfs.h
 )

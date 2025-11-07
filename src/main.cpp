@@ -1,27 +1,49 @@
 #include "webui.hpp"
+#include "webui_oop.hpp"
 #include "vfs.h"
+#include <string>
 
-void exit_app(webui::window::event* e) {
-	webui::exit();
-}
+class App
+{
+public:
+	App()
+		: name_("WebUI-OOP")
+	{
 
-int main() {
+		// VFS handler
+		window_.set_file_handler(vfs);
 
-	// Create new windows
-	webui::window my_window;
+		// Exit tlačítko -> metoda instance
+		webui_oop::bind_method(window_, "Exit", this, &App::on_exit);
 
-	// Bind HTML element IDs with a C functions
-	my_window.bind("Exit", exit_app);
+		// Např. tlačítko SayHello -> lambda s this
+		webui_oop::bind_lambda(window_, "SayHello",
+							   [this](webui::window::event *e)
+							   {
+								   e->return_string("Hi, I'm " + name_ + "!");
+							   });
+	}
 
-	// Set a custom files handler
-	my_window.set_file_handler(vfs);
+	void run()
+	{
+		window_.show("index.html");
+		webui::wait();
+	}
 
-	// Show a new window
-	// webui_show_browser(MyWindow, "index.html", Chrome);
-	my_window.show("index.html");
+private:
+	webui::window window_;
+	std::string name_;
 
+	void on_exit(webui::window::event * /*e*/)
+	{
+		webui::exit();
+	}
+};
 
-	webui::wait();
+int main()
+{
+	App app;
+	app.run();
 	return 0;
 }
 
