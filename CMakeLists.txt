@@ -25,6 +25,7 @@ CPMAddPackage(
 # -----------------------------------------
 set(HEADERS_DIR "${CMAKE_SOURCE_DIR}/include")
 set(FRONTEND_DIR "${CMAKE_SOURCE_DIR}/ui")
+file(GLOB_RECURSE FRONTEND_FILES "${FRONTEND_DIR}/*") # Check UI folder for changes
 set(VFS_HEADER "${CMAKE_BINARY_DIR}/vfs.h")
 set(VFS_SCRIPT "${webui_SOURCE_DIR}/examples/C++/virtual_file_system/vfs.py")
 
@@ -32,7 +33,7 @@ add_custom_command(
     OUTPUT ${VFS_HEADER}
     COMMAND ${CMAKE_COMMAND} -E echo "Generating VFS header..."
     COMMAND ${CMAKE_COMMAND} -E env python3 ${VFS_SCRIPT} ${FRONTEND_DIR} ${VFS_HEADER}
-    DEPENDS ${FRONTEND_DIR} ${VFS_SCRIPT}
+    DEPENDS ${FRONTEND_FILES} ${VFS_SCRIPT}
     COMMENT "Running vfs.py to embed frontend files into vfs.h"
 )
 
@@ -47,7 +48,6 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/../)
 
 set(PROGRAM_SRC
     src/main.cpp
-    src/webui_oop.cpp
     ${VFS_HEADER})
     
 add_executable(main.out ${PROGRAM_SRC})
