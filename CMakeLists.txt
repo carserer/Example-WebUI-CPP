@@ -48,6 +48,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/../)
 
 set(PROGRAM_SRC
     src/main.cpp
+    src/app.cpp
     ${VFS_HEADER})
     
 add_executable(main.out ${PROGRAM_SRC})
