@@ -30,32 +30,33 @@
 
 ## Windows
 
-1. **Volitelné:** Nainstaluj [Git](https://git-scm.com/downloads)  
+1. Stáhni Python 3 z Microsoft Store.
+2. **Volitelné:** Nainstaluj [Git](https://git-scm.com/downloads)  
    (ponech výchozí nastavení, jen potvrzuj *Next*)
-2. Nainstaluj [MSYS2](https://www.msys2.org/) (MinGW)
+3. Nainstaluj [MSYS2](https://www.msys2.org/) (MinGW)
 
    - Po instalaci se automaticky otevře okno **MSYS2 UCRT64**. Spusť v něm:
 
      ```
-     pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-x86_64-cmake
+     pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
      ```
 
      Ponech výchozí volby (Enter) a potvrď **Y**.
    - Přidej MSYS2 do systémové proměnné PATH:  
      `Ovládací panely → Systém a zabezpečení → Systém → Upřesnit nastavení systému → Proměnné prostředí`  
-     Podrobnosti v odstavci 6 [zde](https://code.visualstudio.com/docs/cpp/config-mingw).
+     Podrobnosti v odstavci 7 [zde](https://code.visualstudio.com/docs/cpp/config-mingw).
 
-3. Nainstaluj [VS Code](https://code.visualstudio.com/download)
+4. Nainstaluj [VS Code](https://code.visualstudio.com/download)
 
 ---
 
 ## Linux
 
-1. Nainstaluj potřebné balíčky:
+Nainstaluj potřebné balíčky:
 
-    ```
-    sudo apt install git code gcc cmake
-    ```
+```
+sudo apt install git code gcc cmake
+```
 
 ---
 
@@ -326,32 +327,33 @@ def __buttonSaveCsvB(self, e):
 
 ## Windows
 
-1. **Optional:** Install [Git](https://git-scm.com/downloads)  
+1. Download Python 3 from Microsoft Store.
+2. **Optional:** Install [Git](https://git-scm.com/downloads)  
    (use default settings, just keep clicking *Next*)
-2. Install [MSYS2](https://www.msys2.org/) (MinGW)
+3. Install [MSYS2](https://www.msys2.org/) (MinGW)
 
    - After installation it will open the **MSYS2 UCRT64** shell. Run:
 
      ```
-     pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-x86_64-cmake
+     pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
      ```
 
      Accept defaults (press Enter), then confirm with **Y**.
    - Add MSYS2 to system PATH:  
      `Control Panel → System and Security → System → Advanced system settings → Environment Variables`  
-     See instructions in paragraph 6 [here](https://code.visualstudio.com/docs/cpp/config-mingw).
+     See instructions in paragraph 7 [here](https://code.visualstudio.com/docs/cpp/config-mingw).
 
-3. Install [VS Code](https://code.visualstudio.com/download)
+4. Install [VS Code](https://code.visualstudio.com/download)
 
 ---
 
 ## Linux
 
-1. Install required packages:
+Install required packages:
 
-    ```
-    sudo apt install git code gcc cmake
-    ```
+```
+apt install python3 git code gcc cmake
+```
 
 ---
 
