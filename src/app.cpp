@@ -1,47 +1,105 @@
 #include "app.hpp"
-#include "webui_oop.hpp"
 #include "vfs.h" // generated VFS header
 #include <iostream>
+#include <sstream>
+#include <cmath>
+#include <chrono>
+#include <nlohmann/json.hpp>
 
 App::App()
 {
     window_.set_file_handler(vfs);
 
-    webui_oop::bind(window_, "increment_counter", this, &App::increment_counter);
-    webui_oop::bind(window_, "bind_switch", this, &App::bind_switch);
-    webui_oop::bind(window_, "Exit", this, &App::on_exit);
+    webui_oop::bind(window_, "buttonTestB", this, &App::buttonTestB);
+    webui_oop::bind(window_, "checkboxTestB", this, &App::checkboxTestB);
+    webui_oop::bind(window_, "sliderTestB", this, &App::sliderTestB);
+    webui_oop::bind(window_, "sliderDoubleTestB", this, &App::sliderDoubleTestB);
+    webui_oop::bind(window_, "buttonSaveCsvB", this, &App::buttonSaveCsvB);
 }
 
 void App::run()
 {
-    // window_.show_browser("index.html", Firefox);
-    window_.show("index.html");
+    window_.show_browser("index.html", 1);
+    // window_.show("index.html");
+    std::jthread worker(&App::sendDataLoop, this);
     webui::wait();
 }
 
-void App::increment_counter(webui::window::event *e)
+void App::buttonTestB(webui_oop::Event &e)
 {
-    counter_++;
-    std::cout << "Clicked" << std::endl;
-    e->return_int(counter_);
+    std::cout << "buttonTestId was clicked." << std::endl;
+    e.return_bool(true);
 }
 
-void App::bind_switch(webui::window::event *e)
+void App::checkboxTestB(webui_oop::Event &e)
 {
-    if (e->get_bool())
-    {
-        webui_oop::bind(window_, "increment_counter", this, &App::increment_counter);
-    }
-    else
-    {
-        webui_oop::unbind(window_, "increment_counter");
-    }
-    bind_switch_ = !bind_switch_;
-    e->return_bool(bind_switch_);
+    int value = e.get_bool();
+    std::cout << "checkboxTestId: " << value << std::endl;
+    e.return_bool(value);
 }
 
-void App::on_exit(webui::window::event *)
+void App::sliderTestB(webui_oop::Event &e)
 {
-    std::cout << "Clicked" << std::endl;
-    webui::exit();
+    int value = e.get_int();
+    std::cout << "sliderTestId: " << value << std::endl;
+    e.return_int(value);
+}
+
+void App::sliderDoubleTestB(webui_oop::Event &e)
+{
+    int min = e.get_int(0);
+    int max = e.get_int(1);
+    std::cout << "sliderDoubleTestId: " << min << " - " << max << std::endl;
+    std::string value = std::to_string(min) + ";" + std::to_string(max);
+    e.return_string(value);
+}
+
+void App::sendDataLoop(std::stop_token stopToken)
+{
+    int x = 0;
+
+    // Unlike in Python, you must stop every loop!
+    while (!stopToken.stop_requested())
+    {
+
+        double y = std::sin(x * 0.1);
+
+        Xvalues_.push_back(x);
+        Yvalues_.push_back(y);
+        x++;
+
+        size_t start =
+            (Xvalues_.size() > 1000) ? (Xvalues_.size() - 1000) : 0;
+
+        nlohmann::json data;
+        data["Xvalues"] = std::vector<int>(Xvalues_.begin() + start, Xvalues_.end());
+        data["Yvalues"] = std::vector<double>(Yvalues_.begin() + start, Yvalues_.end());
+
+        // dump() = JSON serialize
+        std::string raw = data.dump();
+
+        if (window_.is_shown())
+        {
+            window_.send_raw("chartTestUpdate", raw.data(), raw.size());
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+}
+
+void App::buttonSaveCsvB(webui_oop::Event &e)
+{
+    std::ostringstream output;
+
+    output << "Xvalues,Yvalues\n";
+
+    size_t count = std::min(Xvalues_.size(), Yvalues_.size());
+    for (size_t i = 0; i < count; i++)
+    {
+        output << Xvalues_[i] << "," << Yvalues_[i] << "\n";
+    }
+
+    std::string csv = output.str();
+    e.return_string(csv);
+    std::cout << "buttonSaveCsvB was clicked. Data were saved to CSV." << std::endl;
 }

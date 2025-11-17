@@ -2,8 +2,7 @@
 
 int main()
 {
-	App app;
-	app.run();
+	App().run();
 	return 0;
 }
 

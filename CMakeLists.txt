@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 project(WebUI_CPP CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 
 # -----------------------------------------
 # 🔹 CPM downloads
@@ -20,10 +20,16 @@ CPMAddPackage(
     GIT_TAG main
 )
 
+# JSON via CPM
+CPMAddPackage(
+    NAME json
+    GITHUB_REPOSITORY nlohmann/json
+    GIT_TAG v3.12.0
+)
+
 # -----------------------------------------
 # 🔹 VFS – embed UI folder into vfs.h
 # -----------------------------------------
-set(HEADERS_DIR "${CMAKE_SOURCE_DIR}/include")
 set(FRONTEND_DIR "${CMAKE_SOURCE_DIR}/ui")
 file(GLOB_RECURSE FRONTEND_FILES "${FRONTEND_DIR}/*") # Check UI folder for changes
 set(VFS_HEADER "${CMAKE_BINARY_DIR}/vfs.h")
@@ -50,20 +56,23 @@ set(PROGRAM_SRC
     src/main.cpp
     src/app.cpp
     ${VFS_HEADER})
-    
+
 add_executable(main.out ${PROGRAM_SRC})
 
 add_dependencies(main.out generate_vfs)
 
 # Include headers
+set(HEADERS_DIR "${CMAKE_SOURCE_DIR}/include")
 target_include_directories(main.out PRIVATE
     ${HEADERS_DIR}
-    ${webui_SOURCE_DIR}
     ${CMAKE_BINARY_DIR} # for generated vfs.h
 )
 
-# Link WebUI
-target_link_libraries(main.out PRIVATE webui)
+# Link WebUI and Json
+target_link_libraries(main.out PRIVATE
+    webui
+    nlohmann_json
+)
 
 # Platform-specific system libs
 if(WIN32)

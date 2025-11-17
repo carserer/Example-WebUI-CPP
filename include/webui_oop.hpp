@@ -14,7 +14,7 @@ namespace webui_oop
     namespace detail
     {
 
-        using Handler = std::function<void(Event *)>;
+        using Handler = std::function<void(Event &)>;
 
         struct BindingData
         {
@@ -52,6 +52,8 @@ namespace webui_oop
         // Dispatcher used for all WebUI callbacks
         inline void dispatch(Event *e)
         {
+            Event &ref = *e;
+
             auto &map = bindings();
             auto &win = e->get_window();
             auto elem = std::string(e->get_element());
@@ -66,7 +68,7 @@ namespace webui_oop
                 return;
 
             if (data->handler)
-                data->handler(e);
+                data->handler(ref);
         }
 
         // Core implementation for binding any callable
@@ -147,9 +149,9 @@ namespace webui_oop
     inline void bind(webui::window &win,
                      std::string_view element,
                      T *instance,
-                     void (T::*method)(Event *))
+                     void (T::*method)(Event &))
     {
-        detail::bind_impl(win, element, [instance, method](Event *e)
+        detail::bind_impl(win, element, [instance, method](Event &e)
                           { (instance->*method)(e); });
     }
 

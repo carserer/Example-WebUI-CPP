@@ -1,165 +1,64 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
 
 <head>
-	<meta charset="UTF-8" />
-	<title>WebUI - Virtual File System C++</title>
-	<style>
-		body {
-			font-family: 'Arial', sans-serif;
-			color: white;
-			background: linear-gradient(to right, #507d91, #1c596f, #022737);
-			text-align: center;
-			font-size: 18px;
-		}
+  <meta charset="UTF-8">
+  <link rel="preload" href="index.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <title>WebUI Example</title>
 
-		button,
-		input {
-			padding: 10px;
-			border-radius: 3px;
-			border: 1px solid #ccc;
-			box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
-			transition: 0.2s;
-		}
+  <script src="webui.js"></script>
+  <link rel="stylesheet" href="include/nouislider.min.css">
+  <script src="include/nouislider.min.js"></script>
+  <script src="include/chart.js"></script>
 
-		button {
-			background: #3498db;
-			color: #fff;
-			cursor: pointer;
-			font-size: 16px;
-		}
-
-		h1 {
-			text-shadow: -7px 10px 7px rgb(67 57 57 / 76%);
-		}
-
-		button:hover {
-			background: #c9913d;
-		}
-
-		input:focus {
-			outline: none;
-			border-color: #3498db;
-		}
-
-		a:link {
-			color: #fd5723;
-		}
-
-		a:active {
-			color: #fd5723;
-		}
-
-		a:visited {
-			color: #fd5723;
-		}
-
-		a:hover {
-			color: #f0bcac;
-		}
-	</style>
+  <script src="index.js" defer></script>
 </head>
 
 <body>
-	<h3 id="title">Virtual File System C++ Example</h3>
-	<br />
-	<img src="svg/webui.svg">
-	<br />
-	<p>
-		This file is embedded in this C++ application.<br />
-	</p>
-	<h4><a href="sub">/sub</a></h4>
-	<br />
-	<button id="arb_but" onclick="onIncrementClick()">Value +1</button>
-	<span id="value">0</span>
-	<label class="switch">
-		<input type="checkbox" id="id_checkbox" checked onchange="onSwitchBind()">
-	</label>
 
-	<br />
-	<button id="Exit">Exit</button>
+  <!-- Button section -->
+  <div class="section">
+    <button id="buttonTestId" onclick="buttonTestF()">Button</button>
+  </div>
+
+  <!-- Switch section -->
+  <div class="section">
+    <label for="checkboxTestId" class="section-label">ON/OFF</label>
+    <label class="switch">
+      <input type="checkbox" id="checkboxTestId" onchange="checkboxTestF()">
+      <span class="slider-round"></span>
+    </label>
+  </div>
+
+  <!-- Single slider section -->
+  <div class="section">
+    <label for="sliderTestId" class="section-label">Slider:</label>
+    <div class="slider-row">
+      <input type="range" id="sliderTestId" min="0" max="100" value="50" oninput="sliderTestValueF()">
+      <span id="sliderTestValueId">50</span>
+    </div>
+  </div>
+
+  <!-- Double slider section -->
+  <div class="section">
+    <label class="section-label">Double Slider:</label>
+    <div class="slider-container">
+      <div id="sliderDoubleTestId"></div>
+      <span id="sliderDoubleTestValueId">300 - 800</span>
+    </div>
+  </div>
+
+  <!-- Chart section -->
+  <div class="section">
+    <label class="section-label">Chart:</label>
+    <canvas id="chartTestId"></canvas>
+  </div>
+
+  <!-- Save CSV section -->
+  <div class="section">
+    <button id="buttonSaveCsvId" onclick="buttonSaveCsvF()">Save to CSV</button>
+  </div>
+
 </body>
-
-<!-- Connect this window to the background app -->
-<script src="/webui.js"></script>
-
-<script>
-	async function onIncrementClick() {
-		const value = await increment_counter();
-		if (value) {
-			document.getElementById("value").textContent = value;
-		}
-	}
-
-	async function onSwitchBind() {
-		const checkbox = document.getElementById("id_checkbox");
-		const response = await bind_switch(checkbox.checked);
-		checkbox.checked = Boolean(Number(response));
-		console.info("Binded: ", Boolean(Number(response)));
-	}
-	// JavaScript Example
-	/*
-	document.addEventListener('DOMContentLoaded', function() {
-		// DOM is loaded. Check if `webui` object is available
-		if (typeof webui !== 'undefined') {
-			// Set events callback
-			webui.setEventCallback((e) => {
-				if (e == webui.event.CONNECTED) {
-					// Connection to the backend is established
-					console.log('Connected.');
-					webuiTest();
-				} else if (e == webui.event.DISCONNECTED) {
-					// Connection to the backend is lost
-					console.log('Disconnected.');
-				}
-			});
-		} else {
-			// The virtual file `webui.js` is not included
-			alert('Please add webui.js to your HTML.');
-		}
-	});
-
-	function webuiTest() {
-		// Call a backend function
-		if (webui.isConnected()) {
-
-			// When you bind a func in the backend
-			// webui will create the `func` object
-			// in three places:
-			//
-			// Global   : func(...)
-			// Property : webui.func(...)
-			// Method   : webui.call('func', ...)
-			//
-			// [!] Note: Objects creation fails when
-			// a similar object already exist.
-
-			const foo = 'Hello';
-			const bar = 123456;
-
-			// Calling as global object
-			myBackendFunction(foo, bar).then((response) => {
-				// Do something with `response`
-			});
-			
-			// Calling as property of `webui.` object
-			webui.myBackendFunction(foo, bar).then((response) => {
-				// Do something with `response`
-			});
-			
-			// Calling using the method `webui.call()`
-			webui.call('myBackendFunction', foo, bar).then((response) => {
-				// Do something with `response`
-			});
-			
-			// Using await
-			// const response = await myBackendFunction(foo, bar);
-			// const response = await webui.myBackendFunction(foo, bar);
-			// const response = await webui.call('myBackendFunction', foo, bar);
-		}
-	}
-	*/
-
-</script>
 
 </html>
