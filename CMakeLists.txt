@@ -57,7 +57,11 @@ set(PROGRAM_SRC
     src/app.cpp
     ${VFS_HEADER})
 
-add_executable(main.out ${PROGRAM_SRC})
+if(WIN32)
+    add_executable(main.out WIN32 ${PROGRAM_SRC})
+else()
+    add_executable(main.out ${PROGRAM_SRC})
+endif()
 
 add_dependencies(main.out generate_vfs)
 
