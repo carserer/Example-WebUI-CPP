@@ -8,7 +8,15 @@
 
 App::App()
 {
-    window_.set_file_handler(vfs);
+    // MIDDLEWARE VFS HANDLER
+    window_.set_file_handler([](const char *filename, int *length) -> const void *
+                             {
+                                 if (strcmp(filename, "/") == 0)
+                                 {
+                                     filename = "/index.html";
+                                 }
+
+                                 return vfs(filename, length); });
 
     webui_oop::bind(window_, "buttonTestB", this, &App::buttonTestB);
     webui_oop::bind(window_, "checkboxTestB", this, &App::checkboxTestB);
@@ -17,10 +25,31 @@ App::App()
     webui_oop::bind(window_, "buttonSaveCsvB", this, &App::buttonSaveCsvB);
 }
 
-void App::run()
+void App::run(bool serverMode)
 {
-    window_.show_browser("index.html", 1);
-    // window_.show("index.html");
+    webui::set_config(use_cookies, false);
+
+    if (serverMode)
+    {
+        webui::set_config(multi_client, true);
+        window_.set_port(8080);
+
+        auto get_id = [&]() -> size_t
+        {
+            return *reinterpret_cast<size_t *>(&window_);
+        };
+        size_t id = get_id();
+        const char *url = webui_start_server(id, "index.html");
+
+        std::cout << "Server běží na: " << url << std::endl;
+        std::cout << "Přístup přes IP: http://<tvoje-ip-adresa>:8080" << std::endl;
+    }
+    else
+    {
+        window_.show_browser("index.html", Chromium);
+        // window_.show("index.html");
+    }
+
     std::jthread worker(&App::sendDataLoop, this);
     webui::wait();
 }

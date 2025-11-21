@@ -10,10 +10,11 @@ class App
 {
 public:
     App();
-    void run();
+    void run(bool serverMode);
 
 private:
     webui::window window_;
+    bool isServerMode = false;
     std::vector<int> Xvalues_;
     std::vector<double> Yvalues_;
 
