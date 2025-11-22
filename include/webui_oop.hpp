@@ -6,6 +6,8 @@
 #include <string_view>
 #include <unordered_map>
 
+extern const void *vfs(const char *filename, int *length);
+
 namespace webui_oop
 {
 
@@ -129,6 +131,22 @@ namespace webui_oop
             map.erase(it);
         }
 
+        // Global start file
+        static std::string g_start_page = "index.html";
+
+        static const void *vfs_router(const char *filename, int *length)
+        {
+            if (strcmp(filename, "/") == 0)
+            {
+                // Prepend slash for server
+                static thread_local std::string tmp;
+                tmp = "/" + g_start_page; // e.g. "/dashboard.html"
+                filename = tmp.c_str();
+            }
+
+            return vfs(filename, length);
+        }
+
     } // namespace detail
 
     // ------------------------------------------------------------------
@@ -162,6 +180,25 @@ namespace webui_oop
                        std::string_view element)
     {
         detail::unbind_impl(win, element);
+    }
+
+    static std::string start_server(webui::window &win, const std::string &file)
+    {
+        // Store start page
+        detail::g_start_page = file;
+
+        // Install VFS middleware
+        win.set_file_handler(detail::vfs_router);
+
+        // Extract native window ID (WebUI stores it as the first field)
+        size_t id = *reinterpret_cast<size_t *>(&win);
+
+        // Start server
+        const char *url = webui_start_server(id, file.c_str());
+        if (!url)
+            return {};
+
+        return std::string(url);
     }
 
 } // namespace webui_oop

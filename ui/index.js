@@ -49,27 +49,27 @@ noUiSlider.create(sliderDoubleTest, {
     }
 });
 
-sliderDoubleTest.noUiSlider.on('update', async function (values) {
-    // Skip the handler if the global 'webui' object isn't initialized yet. Only for non-DOM objects.
+sliderDoubleTest.noUiSlider.on("update", async function (values) {
+    // Skip the handler if the global "webui" object isn't initialized yet. Only for non-DOM objects.
     if (typeof webui === "undefined") return;
 
     const response = await webui.sliderDoubleTestB(values[0], values[1]);
-    const [responseMin, responseMax] = response.split(';').map(Number);
+    const [responseMin, responseMax] = response.split(";").map(Number);
     sliderDoubleTestValue.textContent = `${responseMin} - ${responseMax}`;
 });
 
 /* ---------------------------------
    Chart
 --------------------------------- */
-const ctx = document.getElementById('chartTestId').getContext('2d');
+const ctx = document.getElementById("chartTestId").getContext("2d");
 const chartTest = new Chart(ctx, {
-    type: 'line',
+    type: "line",
     data: {
         labels: [],
         datasets: [
             {
-                label: 'Data',
-                borderColor: 'blue',
+                label: "Data",
+                borderColor: "blue",
                 data: [],
                 fill: false,
                 pointRadius: 0
@@ -78,9 +78,9 @@ const chartTest = new Chart(ctx, {
     },
     options: {
         scales: {
-            x: { title: { display: true, text: 'X-values' } },
+            x: { title: { display: true, text: "X-values" } },
             y: {
-                title: { display: true, text: 'Y-values' },
+                title: { display: true, text: "Y-values" },
                 beginAtZero: true
             }
         }
@@ -103,13 +103,13 @@ function chartTestUpdate(rawData) {
 async function buttonSaveCsvF() {
     const csv = await webui.buttonSaveCsvB();
     console.log(csv)
-    if ('showSaveFilePicker' in window) {
+    if ("showSaveFilePicker" in window) {
         try {
             const handle = await window.showSaveFilePicker({
                 suggestedName: "data.csv",
                 types: [{
-                    description: 'CSV file',
-                    accept: { 'text/csv': ['.csv'] },
+                    description: "CSV file",
+                    accept: { "text/csv": [".csv"] },
                 }],
             });
             const writable = await handle.createWritable();
@@ -120,7 +120,7 @@ async function buttonSaveCsvF() {
         }
     } else {
         // fallback to classic download
-        const blob = new Blob([csv], { type: 'text/csv' });
+        const blob = new Blob([csv], { type: "text/csv" });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
         link.download = "data.csv";
@@ -131,21 +131,21 @@ async function buttonSaveCsvF() {
 /* ---------------------------------
    Test Connection
 --------------------------------- */
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener("DOMContentLoaded", function () {
     // DOM is loaded. Check if `webui` object is available
-    if (typeof webui !== 'undefined') {
+    if (typeof webui !== "undefined") {
         // Set events callback
         webui.setEventCallback((e) => {
             if (e == webui.event.CONNECTED) {
                 // Connection to the backend is established
-                console.log('Connected.');
+                console.log("Connected.");
             } else if (e == webui.event.DISCONNECTED) {
                 // Connection to the backend is lost
-                console.log('Disconnected.');
+                console.log("Disconnected.");
             }
         });
     } else {
-        // The virtual file `webui.js` is not included
-        alert('Please add webui.js to your HTML.');
+        // The virtual file webui.js is not included
+        alert("Could not load webui.js. Only one connection is allowed for server mode.");
     }
 });
