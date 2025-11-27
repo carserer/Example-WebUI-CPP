@@ -193,6 +193,9 @@ namespace webui_oop
         // Extract native window ID (WebUI stores it as the first field)
         size_t id = *reinterpret_cast<size_t *>(&win);
 
+        // ALLOW PUBLIC ACCESS
+        webui_set_public(id, true);
+
         // Start server
         const char *url = webui_start_server(id, file.c_str());
         if (!url)
