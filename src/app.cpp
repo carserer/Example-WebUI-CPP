@@ -19,21 +19,17 @@ void App::run(bool serverMode)
 {
     webui::set_config(use_cookies, false);
 
+    window_.set_file_handler(vfs);
     if (serverMode)
     {
-        webui::set_config(multi_client, false);
         window_.set_port(8080);
 
-        std::string url = webui_oop::start_server(window_, "index.html");
-
-        std::cout << "Server běží na: " << url << std::endl;
-        std::cout << "Přístup přes IP: http://<tvoje-ip-adresa>:8080" << std::endl;
+        std::string_view url = window_.start_server("index.html");
     }
     else
     {
-        window_.set_file_handler(vfs);
-        window_.show_browser("index.html", Chromium);
-        // window_.show("index.html");
+        // window_.show_browser("index.html", Chromium);
+        window_.show("index.html");
     }
 
     std::jthread worker(&App::sendDataLoop, this);
