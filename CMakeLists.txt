@@ -86,6 +86,11 @@ if(WIN32)
         user32
         shell32
     )
+    target_link_options(main.out PRIVATE
+        -static
+        -static-libgcc
+        -static-libstdc++
+    )
 elseif(APPLE)
     find_library(COCOA_LIBRARY Cocoa REQUIRED)
     find_library(WEBKIT_LIBRARY WebKit REQUIRED)
