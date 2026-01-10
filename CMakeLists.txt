@@ -31,7 +31,7 @@ CPMAddPackage(
 # 🔹 VFS – embed UI folder into vfs.h
 # -----------------------------------------
 set(FRONTEND_DIR "${CMAKE_SOURCE_DIR}/ui")
-file(GLOB_RECURSE FRONTEND_FILES "${FRONTEND_DIR}/*") # Check UI folder for changes
+file(GLOB_RECURSE FRONTEND_FILES CONFIGURE_DEPENDS "${FRONTEND_DIR}/*") # Check UI folder for changes
 set(VFS_HEADER "${CMAKE_BINARY_DIR}/vfs.h")
 set(VFS_SCRIPT "${webui_SOURCE_DIR}/examples/C++/virtual_file_system/vfs.py")
 
