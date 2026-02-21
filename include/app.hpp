@@ -1,7 +1,6 @@
 #pragma once
 
 #include "webui.hpp"
-#include "webui_oop.hpp"
 #include <string>
 #include <vector>
 #include <thread>
@@ -18,10 +17,10 @@ private:
     std::vector<int> Xvalues_;
     std::vector<double> Yvalues_;
 
-    void buttonTestB(webui_oop::Event &e);
-    void checkboxTestB(webui_oop::Event &e);
-    void sliderTestB(webui_oop::Event &e);
-    void sliderDoubleTestB(webui_oop::Event &e);
+    void buttonTestB(webui::window::event* e);
+    void checkboxTestB(webui::window::event* e);
+    void sliderTestB(webui::window::event* e);
+    void sliderDoubleTestB(webui::window::event* e);
     void sendDataLoop(std::stop_token stopToken);
-    void buttonSaveCsvB(webui_oop::Event &e);
+    void buttonSaveCsvB(webui::window::event* e);
 };

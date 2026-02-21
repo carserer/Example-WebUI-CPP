@@ -8,11 +8,11 @@
 
 App::App()
 {
-    webui_oop::bind(window_, "buttonTestB", this, &App::buttonTestB);
-    webui_oop::bind(window_, "checkboxTestB", this, &App::checkboxTestB);
-    webui_oop::bind(window_, "sliderTestB", this, &App::sliderTestB);
-    webui_oop::bind(window_, "sliderDoubleTestB", this, &App::sliderDoubleTestB);
-    webui_oop::bind(window_, "buttonSaveCsvB", this, &App::buttonSaveCsvB);
+    window_.bind("buttonTestB", this, &App::buttonTestB);
+    window_.bind("checkboxTestB", this, &App::checkboxTestB);
+    window_.bind("sliderTestB", this, &App::sliderTestB);
+    window_.bind("sliderDoubleTestB", this, &App::sliderDoubleTestB);
+    window_.bind("buttonSaveCsvB", this, &App::buttonSaveCsvB);
 }
 
 void App::run(bool serverMode)
@@ -28,41 +28,41 @@ void App::run(bool serverMode)
     }
     else
     {
-        // window_.show_browser("index.html", Chromium);
-        window_.show("index.html");
+        window_.show_browser("index.html", Chromium);
+        //window_.show("index.html");
     }
 
     std::jthread worker(&App::sendDataLoop, this);
     webui::wait();
 }
 
-void App::buttonTestB(webui_oop::Event &e)
+void App::buttonTestB(webui::window::event* e)
 {
     std::cout << "buttonTestId was clicked." << std::endl;
-    e.return_bool(true);
+    e->return_bool(true);
 }
 
-void App::checkboxTestB(webui_oop::Event &e)
+void App::checkboxTestB(webui::window::event* e)
 {
-    int value = e.get_bool();
+    int value = e->get_bool();
     std::cout << "checkboxTestId: " << value << std::endl;
-    e.return_bool(value);
+    e->return_bool(value);
 }
 
-void App::sliderTestB(webui_oop::Event &e)
+void App::sliderTestB(webui::window::event* e)
 {
-    int value = e.get_int();
+    int value = e->get_int();
     std::cout << "sliderTestId: " << value << std::endl;
-    e.return_int(value);
+    e->return_int(value);
 }
 
-void App::sliderDoubleTestB(webui_oop::Event &e)
+void App::sliderDoubleTestB(webui::window::event* e)
 {
-    int min = e.get_int(0);
-    int max = e.get_int(1);
+    int min = e->get_int(0);
+    int max = e->get_int(1);
     std::cout << "sliderDoubleTestId: " << min << " - " << max << std::endl;
     std::string value = std::to_string(min) + ";" + std::to_string(max);
-    e.return_string(value);
+    e->return_string(value);
 }
 
 void App::sendDataLoop(std::stop_token stopToken)
@@ -98,7 +98,7 @@ void App::sendDataLoop(std::stop_token stopToken)
     }
 }
 
-void App::buttonSaveCsvB(webui_oop::Event &e)
+void App::buttonSaveCsvB(webui::window::event* e)
 {
     std::ostringstream output;
 
@@ -111,6 +111,6 @@ void App::buttonSaveCsvB(webui_oop::Event &e)
     }
 
     std::string csv = output.str();
-    e.return_string(csv);
+    e->return_string(csv);
     std::cout << "buttonSaveCsvB was clicked. Data were saved to CSV." << std::endl;
 }
